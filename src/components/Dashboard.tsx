@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { machines } from '@/lib/seed';
+import { useData } from '@/lib/DataContext';
 import { MachineType } from '@/lib/types';
 import StatsBar from './StatsBar';
 import SearchBar from './SearchBar';
@@ -9,6 +9,7 @@ import FilterChips from './FilterChips';
 import MachineList from './MachineList';
 
 export default function Dashboard() {
+  const { machines } = useData();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
   const [typeFilter, setTypeFilter] = useState<MachineType[]>([]);
@@ -16,7 +17,6 @@ export default function Dashboard() {
   const filtered = useMemo(() => {
     let result = [...machines];
 
-    // Status filter
     if (statusFilter === 'stk') {
       const today = new Date();
       const in30 = new Date(today);
@@ -26,12 +26,10 @@ export default function Dashboard() {
       result = result.filter(m => m.status === statusFilter);
     }
 
-    // Type filter
     if (typeFilter.length > 0) {
       result = result.filter(m => typeFilter.includes(m.type));
     }
 
-    // Search
     if (search.trim()) {
       const q = search.toLowerCase().trim();
       result = result.filter(m =>
@@ -45,7 +43,7 @@ export default function Dashboard() {
     }
 
     return result;
-  }, [search, statusFilter, typeFilter]);
+  }, [machines, search, statusFilter, typeFilter]);
 
   return (
     <div className="space-y-6">
