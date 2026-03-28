@@ -310,6 +310,18 @@ export default function MachineDetail({ machine, inspections, incidents }: Machi
           machineId={machine.id}
           onSave={(data) => {
             addInspection(data);
+            // Automaticky aktualizuj dátumy prehliadok na stroji
+            const completedDate = data.completed_date;
+            const nextDate = new Date(completedDate);
+            // Nastav ďalšiu prehliadku podľa typu
+            if (data.type === 'daily') nextDate.setDate(nextDate.getDate() + 1);
+            else if (data.type === 'monthly') nextDate.setMonth(nextDate.getMonth() + 1);
+            else if (data.type === 'annual') nextDate.setFullYear(nextDate.getFullYear() + 1);
+            else if (data.type === 'stk') nextDate.setFullYear(nextDate.getFullYear() + 1);
+            updateMachine(machine.id, {
+              last_inspection_date: completedDate,
+              next_inspection_date: nextDate.toISOString().split('T')[0],
+            });
             setShowInspectionModal(false);
           }}
           onClose={() => setShowInspectionModal(false)}
